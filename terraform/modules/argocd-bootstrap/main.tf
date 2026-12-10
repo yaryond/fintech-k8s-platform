@@ -81,6 +81,14 @@ resource "helm_release" "root" {
           namespace = "argocd"
         }
         syncPolicy = {
+          retry = {
+            limit = 10
+            backoff = {
+              duration    = "10s"
+              factor      = 2
+              maxDuration = "5m"
+            }
+          }
           automated = {
             prune    = true
             selfHeal = true
