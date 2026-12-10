@@ -76,14 +76,27 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: aquasecurity/trivy-action@v0.36.0
+      # Readable findings in the log; fails only on HIGH/CRITICAL.
+      - name: Trivy (gate)
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
           severity: HIGH,CRITICAL
+          format: table
+          exit-code: "1"
+
+      # Every finding goes to the Security tab, without failing the job.
+      - name: Trivy (SARIF report)
+        if: always()
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
           format: sarif
           output: trivy.sarif
-          exit-code: "1"
+          exit-code: "0"
+          skip-setup-trivy: true
 
       - uses: github/codeql-action/upload-sarif@v3
         if: always()
