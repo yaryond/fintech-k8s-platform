@@ -12,22 +12,21 @@ metadata:
     - resources-finalizer.argocd.argoproj.io
 spec:
   project: fintech
-  sources:
-    - repoURL: {{ $.Values.repoURL }}
-      targetRevision: {{ $.Values.targetRevision }}
-      path: charts/fintech-service
-      helm:
-        releaseName: {{ $name }}
-        ignoreMissingValueFiles: true
-        valueFiles:
-          - $values/gitops/services/{{ $name }}/values.yaml
-          - $values/gitops/services/{{ $name }}/values-{{ $.Values.global.environment }}.yaml
-        valuesObject:
-          global:
-            {{- toYaml $.Values.global | nindent 12 }}
-    - repoURL: {{ $.Values.repoURL }}
-      targetRevision: {{ $.Values.targetRevision }}
-      ref: values
+  # Single source: chart and values come from the same commit, so a push in
+  # the middle of a sync cannot mix two revisions.
+  source:
+    repoURL: {{ $.Values.repoURL }}
+    targetRevision: {{ $.Values.targetRevision }}
+    path: charts/fintech-service
+    helm:
+      releaseName: {{ $name }}
+      ignoreMissingValueFiles: true
+      valueFiles:
+        - ../../gitops/services/{{ $name }}/values.yaml
+        - ../../gitops/services/{{ $name }}/values-{{ $.Values.global.environment }}.yaml
+      valuesObject:
+        global:
+          {{- toYaml $.Values.global | nindent 10 }}
   destination:
     server: https://kubernetes.default.svc
     namespace: fintech

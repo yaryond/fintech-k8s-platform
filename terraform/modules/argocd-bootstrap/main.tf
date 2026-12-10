@@ -18,6 +18,11 @@ resource "helm_release" "argocd" {
       domain = var.argocd_domain
     }
     configs = {
+      params = {
+        # Compare against what the API server stores, so defaults added by
+        # controllers and webhooks are not reported as drift.
+        "controller.diff.server.side" = "true"
+      }
       cm = {
         "exec.enabled"           = false
         "timeout.reconciliation" = "120s"
