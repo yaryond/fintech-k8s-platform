@@ -1,0 +1,137 @@
+# repoURL, targetRevision and global are set by Terraform (modules/argocd-bootstrap).
+repoURL: https://github.com/yaryond/fintech-k8s-platform.git
+targetRevision: main
+
+global:
+  environment: local
+  cloud: local
+  region: ""
+  clusterName: ""
+  domain: fintech.localtest.me
+  acmeEmail: ""
+  tlsEnabled: false
+  secretPrefix: fintech/local
+  database:
+    cidrs: []
+
+# Platform components, in sync-wave order. Each child Application reports its
+# health to this root app, so a wave starts only when the previous one is healthy.
+# Chart versions are pinned and bumped by Renovate.
+platform:
+  cluster-base:
+    enabled: true
+    syncWave: -5
+    namespace: default
+    path: gitops/platform/cluster-base
+
+  kube-prometheus-stack:
+    enabled: true
+    syncWave: -3
+    namespace: monitoring
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    version: 69.8.2
+    values:
+      prometheus:
+        prometheusSpec:
+          # Pick up ServiceMonitors / rules from every namespace.
+          serviceMonitorSelectorNilUsesHelmValues: false
+          podMonitorSelectorNilUsesHelmValues: false
+          ruleSelectorNilUsesHelmValues: false
+          retention: 7d
+      grafana:
+        defaultDashboardsTimezone: Europe/Berlin
+
+  kyverno:
+    enabled: true
+    syncWave: -3
+    namespace: kyverno
+    repoURL: https://kyverno.github.io/kyverno/
+    chart: kyverno
+    version: 3.3.7
+    values:
+      admissionController:
+        serviceMonitor:
+          enabled: true
+
+  cert-manager:
+    enabled: true
+    syncWave: -2
+    namespace: cert-manager
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    version: v1.17.1
+    values:
+      crds:
+        enabled: true
+      config:
+        apiVersion: controller.config.cert-manager.io/v1alpha1
+        kind: ControllerConfiguration
+        enableGatewayAPI: true
+      prometheus:
+        servicemonitor:
+          enabled: true
+
+  external-secrets:
+    enabled: true
+    syncWave: -2
+    namespace: external-secrets
+    repoURL: https://charts.external-secrets.io
+    chart: external-secrets
+    version: 0.17.0
+    values:
+      installCRDs: true
+      # Name must match the EKS Pod Identity association created by Terraform.
+      serviceAccount:
+        name: external-secrets
+      serviceMonitor:
+        enabled: true
+
+  traefik:
+    enabled: true
+    syncWave: -2
+    namespace: traefik
+    repoURL: https://traefik.github.io/charts
+    chart: traefik
+    version: 34.4.1
+    values:
+      providers:
+        kubernetesGateway:
+          enabled: true
+        kubernetesIngress:
+          enabled: false
+      gatewayClass:
+        enabled: true
+        name: traefik
+      # The Gateway itself is defined in cluster-config.
+      gateway:
+        enabled: false
+      metrics:
+        prometheus:
+          serviceMonitor:
+            enabled: true
+
+  cluster-config:
+    enabled: true
+    syncWave: 0
+    namespace: default
+    path: gitops/platform/cluster-config
+
+  kyverno-policies:
+    enabled: true
+    syncWave: 0
+    namespace: kyverno
+    path: gitops/policies
+    type: directory
+
+# Business services, deployed with charts/fintech-service and
+# gitops/services/<name>/values[-<environment>].yaml.
+services:
+  payments:
+    enabled: true
+  onboarding:
+    enabled: true
+  ledger:
+    enabled: true
+  search:
+    enabled: true

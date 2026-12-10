@@ -1,0 +1,24 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+.terraform.tfstate.lock.info
+# Lock files are committed for reproducible provider versions
+!.terraform.lock.hcl
+
+# Local kind kubeconfig
+*-config
+
+# Rendered manifests from CI / make
+rendered/
+
+.DS_Store
+.idea/
+.vscode/

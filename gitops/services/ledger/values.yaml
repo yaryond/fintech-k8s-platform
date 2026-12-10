@@ -1,0 +1,26 @@
+# Ledger: single writer of the books. Internal only; never reachable from the gateway.
+dataClassification: confidential
+
+env:
+  PODINFO_UI_MESSAGE: "ledger service"
+
+# One writer at a time: no overlap during rollouts, so no PDB either.
+replicaCount: 1
+strategy:
+  type: Recreate
+podDisruptionBudget:
+  enabled: false
+
+externalSecret:
+  enabled: true
+
+networkPolicy:
+  allowFrom: [payments, search]
+  allowDatabase: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

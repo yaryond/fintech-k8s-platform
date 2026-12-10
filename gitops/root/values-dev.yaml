@@ -1,0 +1,20 @@
+platform:
+  kube-prometheus-stack:
+    values:
+      prometheus:
+        prometheusSpec:
+          retention: 7d
+          storageSpec:
+            volumeClaimTemplate:
+              spec:
+                storageClassName: gp3
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 20Gi
+
+  traefik:
+    values:
+      service:
+        annotations:
+          service.beta.kubernetes.io/aws-load-balancer-type: nlb

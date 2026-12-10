@@ -1,0 +1,5 @@
+bucket       = "fintech-tfstate-123456789012" # output of terraform/bootstrap
+key          = "aws/prod/terraform.tfstate"
+region       = "eu-central-1"
+encrypt      = true
+use_lockfile = true

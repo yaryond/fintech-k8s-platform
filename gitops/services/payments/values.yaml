@@ -1,0 +1,21 @@
+# Payments API: transfers and balances. Public through the gateway, writes to the ledger.
+dataClassification: confidential
+
+env:
+  PODINFO_UI_MESSAGE: "payments service"
+
+route:
+  enabled: true
+  pathPrefix: /payments
+
+externalSecret:
+  enabled: true
+
+networkPolicy:
+  allowTo: [ledger]
+  allowDatabase: true
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6

@@ -1,0 +1,14 @@
+# Search: read-only lookups over transactions. Internal only; reads from the ledger.
+dataClassification: internal
+
+env:
+  PODINFO_UI_MESSAGE: "search service"
+
+externalSecret:
+  enabled: true
+
+networkPolicy:
+  allowTo: [ledger]
+  allowDatabase: true
+  # External data provider over HTTPS.
+  allowInternetHttps: true

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommits"
+  ],
+  "labels": ["dependencies"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Helm charts pinned in the Argo CD root app",
+      "managerFilePatterns": ["/^gitops/root/values\\.yaml$/"],
+      "matchStrings": [
+        "repoURL: (?<registryUrl>\\S+)\\s+chart: (?<depName>\\S+)\\s+version: (?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "helm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Platform components: one PR per week, reviewed by the platform team",
+      "matchFileNames": ["gitops/root/values.yaml"],
+      "schedule": ["before 6am on monday"],
+      "groupName": "platform helm charts"
+    },
+    {
+      "matchManagers": ["terraform"],
+      "groupName": "terraform providers"
+    }
+  ]
+}

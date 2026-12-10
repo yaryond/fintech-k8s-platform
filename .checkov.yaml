@@ -1,0 +1,8 @@
+# Exceptions are made inline (#checkov:skip=<id>:<reason>) next to the
+# resource, so every accepted risk is documented where it applies.
+framework:
+  - terraform
+  - github_actions
+compact: true
+quiet: true
+skip-download: true

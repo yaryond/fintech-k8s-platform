@@ -1,0 +1,52 @@
+platform:
+  kube-prometheus-stack:
+    values:
+      prometheus:
+        prometheusSpec:
+          replicas: 2
+          retention: 30d
+          storageSpec:
+            volumeClaimTemplate:
+              spec:
+                storageClassName: gp3
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 100Gi
+      alertmanager:
+        alertmanagerSpec:
+          replicas: 3
+
+  kyverno:
+    values:
+      admissionController:
+        replicas: 3
+      backgroundController:
+        replicas: 2
+      reportsController:
+        replicas: 2
+      cleanupController:
+        replicas: 2
+
+  cert-manager:
+    values:
+      replicaCount: 2
+      podDisruptionBudget:
+        enabled: true
+
+  external-secrets:
+    values:
+      replicaCount: 2
+      podDisruptionBudget:
+        enabled: true
+
+  traefik:
+    values:
+      deployment:
+        replicas: 3
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 2
+      service:
+        annotations:
+          service.beta.kubernetes.io/aws-load-balancer-type: nlb

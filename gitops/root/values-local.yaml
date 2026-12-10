@@ -1,0 +1,18 @@
+# kind: small footprint, no LoadBalancer, no alert routing.
+platform:
+  kube-prometheus-stack:
+    values:
+      alertmanager:
+        enabled: false
+      prometheus:
+        prometheusSpec:
+          retention: 1d
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+
+  traefik:
+    values:
+      service:
+        type: ClusterIP

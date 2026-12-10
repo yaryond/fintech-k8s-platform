@@ -1,0 +1,49 @@
+{{- if .Values.monitoring.serviceMonitor }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "svc.name" . }}
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "svc.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+{{- end }}
+{{- if .Values.monitoring.prometheusRule }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "svc.name" . }}
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: {{ include "svc.name" . }}.availability
+      rules:
+        - alert: FintechServiceDown
+          expr: sum(up{namespace="{{ .Release.Namespace }}", service="{{ include "svc.name" . }}"}) == 0
+          for: 2m
+          labels:
+            severity: critical
+            service: {{ include "svc.name" . }}
+          annotations:
+            summary: "No healthy {{ include "svc.name" . }} pods are being scraped"
+        - alert: FintechServiceHighErrorRate
+          expr: |
+            sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}", service="{{ include "svc.name" . }}", status=~"5.."}[5m]))
+              /
+            sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}", service="{{ include "svc.name" . }}"}[5m]))
+              > {{ .Values.monitoring.errorRateThreshold }}
+          for: 5m
+          labels:
+            severity: warning
+            service: {{ include "svc.name" . }}
+          annotations:
+            summary: "{{ include "svc.name" . }} returns too many 5xx responses"
+{{- end }}

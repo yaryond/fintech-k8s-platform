@@ -1,0 +1,21 @@
+global:
+  environment: local
+  cloud: local
+
+fintechNamespace: fintech
+
+quota:
+  requests.cpu: "8"
+  requests.memory: 16Gi
+  limits.memory: 32Gi
+  pods: "60"
+  services.loadbalancers: "0"
+  services.nodeports: "0"
+
+# Applied to containers that do not set their own requests/limits.
+defaultContainerResources:
+  defaultRequest:
+    cpu: 50m
+    memory: 64Mi
+  default:
+    memory: 256Mi

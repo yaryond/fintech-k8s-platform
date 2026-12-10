@@ -1,0 +1,9 @@
+# Cluster facts Terraform would pass for this environment (used to render charts in CI).
+global:
+  environment: local
+  cloud: local
+  domain: fintech.localtest.me
+  tlsEnabled: false
+  secretPrefix: fintech/local
+  database:
+    cidrs: []

@@ -1,0 +1,17 @@
+# Onboarding: customer identity verification. Holds personal data, so it is the most restricted service.
+dataClassification: restricted
+
+env:
+  PODINFO_UI_MESSAGE: "onboarding service"
+
+route:
+  enabled: true
+  pathPrefix: /onboarding
+
+externalSecret:
+  enabled: true
+
+networkPolicy:
+  allowDatabase: true
+  # Calls the external identity-verification provider over HTTPS.
+  allowInternetHttps: true

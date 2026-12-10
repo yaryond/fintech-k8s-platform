@@ -1,0 +1,6 @@
+apiVersion: v2
+name: fintech-service
+description: Hardened, reusable chart for every microservice of the fintech platform
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

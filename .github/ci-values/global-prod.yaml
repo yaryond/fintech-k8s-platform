@@ -1,0 +1,11 @@
+# Cluster facts Terraform would pass for this environment (used to render charts in CI).
+global:
+  environment: prod
+  cloud: aws
+  region: eu-central-1
+  domain: example.com
+  acmeEmail: ci@example.com
+  tlsEnabled: true
+  secretPrefix: fintech/prod
+  database:
+    cidrs: [10.0.10.0/24, 10.0.11.0/24, 10.0.12.0/24]

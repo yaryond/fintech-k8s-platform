@@ -1,0 +1,48 @@
+# Platform team: may install cluster-wide components from the pinned chart repos.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: Cluster-wide platform components
+  sourceRepos:
+    - {{ .Values.repoURL }}
+    {{- range $name, $app := .Values.platform }}
+    {{- if $app.repoURL }}
+    - {{ $app.repoURL }}
+    {{- end }}
+    {{- end }}
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+# Service teams: only namespaced resources, only in the fintech namespace, only
+# from this repository. Quotas and limits stay with the platform team.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: fintech
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: Fintech business services
+  sourceRepos:
+    - {{ .Values.repoURL }}
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: fintech
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange
+  orphanedResources:
+    warn: true

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: cluster-base
+description: Namespaces, quotas, default-deny networking and storage. Uses core APIs only, so it syncs first.
+type: application
+version: 0.1.0

@@ -1,0 +1,41 @@
+# Only immutable images from approved registries may run in the fintech namespace.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: fintech-supply-chain
+  annotations:
+    policies.kyverno.io/title: Fintech image supply chain
+    policies.kyverno.io/category: Supply Chain Security
+    policies.kyverno.io/severity: high
+spec:
+  background: true
+  rules:
+    - name: restrict-image-registries
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [fintech]
+      validate:
+        failureAction: Enforce
+        message: "Images must come from the approved registries (ghcr.io/yaryond, ghcr.io/stefanprodan)."
+        pattern:
+          spec:
+            =(initContainers):
+              - image: "ghcr.io/yaryond/* | ghcr.io/stefanprodan/*"
+            containers:
+              - image: "ghcr.io/yaryond/* | ghcr.io/stefanprodan/*"
+
+    - name: disallow-latest-tag
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [fintech]
+      validate:
+        failureAction: Enforce
+        message: "Pin images to a version tag or digest; ':latest' and untagged images are not allowed."
+        pattern:
+          spec:
+            containers:
+              - image: "*:* & !*:latest"

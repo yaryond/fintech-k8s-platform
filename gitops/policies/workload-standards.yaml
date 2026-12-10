@@ -1,0 +1,90 @@
+# Admission rules for the fintech namespace. Pod Security Admission
+# ("restricted") already blocks root, privilege escalation and host access;
+# these Kyverno rules add what PSA cannot express. Rules on Pods are
+# auto-generated for Deployments, StatefulSets, Jobs etc.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: fintech-workload-standards
+  annotations:
+    policies.kyverno.io/title: Fintech workload standards
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: high
+spec:
+  background: true
+  rules:
+    - name: require-resources
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [fintech]
+      validate:
+        failureAction: Enforce
+        message: "Every container needs CPU and memory requests and a memory limit."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  requests:
+                    cpu: "?*"
+                    memory: "?*"
+                  limits:
+                    memory: "?*"
+
+    - name: require-probes
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [fintech]
+      validate:
+        failureAction: Enforce
+        message: "Every container needs a readiness and a liveness probe."
+        pattern:
+          spec:
+            containers:
+              - readinessProbe: {}
+                livenessProbe: {}
+
+    - name: require-data-classification
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [fintech]
+      validate:
+        failureAction: Enforce
+        message: "Label platform.fintech/data-classification must be public, internal, confidential or restricted."
+        pattern:
+          metadata:
+            labels:
+              platform.fintech/data-classification: "public | internal | confidential | restricted"
+
+    - name: disallow-default-service-account
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [fintech]
+      validate:
+        failureAction: Enforce
+        message: "Use a dedicated ServiceAccount, not 'default'."
+        pattern:
+          spec:
+            serviceAccountName: "!default"
+
+    - name: require-read-only-root-filesystem
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [fintech]
+      validate:
+        failureAction: Enforce
+        message: "Containers must run with a read-only root filesystem."
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  readOnlyRootFilesystem: true

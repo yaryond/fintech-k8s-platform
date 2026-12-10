@@ -1,0 +1,92 @@
+name: kubernetes
+
+on:
+  pull_request:
+    paths: ["charts/**", "gitops/**", ".github/workflows/kubernetes.yml"]
+  push:
+    branches: [main]
+    paths: ["charts/**", "gitops/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  render-and-check:
+    name: lint, schema, policy (${{ matrix.env }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [local, dev, prod]
+    env:
+      KUBECONFORM_VERSION: v0.7.0
+      G: .github/ci-values/global-${{ matrix.env }}.yaml
+      ENV_VALUES: gitops/root/values-${{ matrix.env }}.yaml
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+
+      - name: Install kubeconform
+        run: |
+          url="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+          curl -sSL "$url" | sudo tar xz -C /usr/local/bin kubeconform
+
+      - uses: kyverno/action-install-cli@v0.2.0
+
+      - name: helm lint
+        run: |
+          helm lint gitops/root -f $ENV_VALUES -f $G
+          helm lint gitops/platform/cluster-base -f $G
+          helm lint gitops/platform/cluster-config -f $G
+          for svc in payments onboarding ledger search; do
+            extra=""; f="gitops/services/$svc/values-${{ matrix.env }}.yaml"; [ -f "$f" ] && extra="-f $f"
+            helm lint charts/fintech-service -f gitops/services/$svc/values.yaml $extra -f $G
+          done
+
+      - name: Render manifests
+        run: |
+          mkdir -p rendered
+          helm template root gitops/root -f $ENV_VALUES -f $G > rendered/root.yaml
+          helm template cluster-base gitops/platform/cluster-base -f $G > rendered/cluster-base.yaml
+          helm template cluster-config gitops/platform/cluster-config -f $G > rendered/cluster-config.yaml
+          for svc in payments onboarding ledger search; do
+            extra=""; f="gitops/services/$svc/values-${{ matrix.env }}.yaml"; [ -f "$f" ] && extra="-f $f"
+            helm template "$svc" charts/fintech-service --namespace fintech -f gitops/services/$svc/values.yaml $extra -f $G > "rendered/svc-$svc.yaml"
+          done
+
+      - name: kubeconform (Kubernetes + CRD schemas)
+        run: |
+          kubeconform -strict -summary -kubernetes-version 1.33.0 \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            rendered/
+
+      - name: Kyverno policies against rendered services
+        run: |
+          cat rendered/svc-*.yaml > rendered/services.yaml
+          kyverno apply gitops/policies/ --resource rendered/services.yaml --audit-warn=false
+
+  trivy-config:
+    name: trivy (misconfiguration scan)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          format: sarif
+          output: trivy.sarif
+          exit-code: "1"
+
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: trivy.sarif
+          category: trivy

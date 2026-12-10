@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.fintechNamespace }}
+  labels:
+    # Pod Security Admission: the strictest built-in profile.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+    # Allows HTTPRoutes in this namespace to attach to the public Gateway.
+    platform.fintech/gateway-access: "true"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: fintech-quota
+  namespace: {{ .Values.fintechNamespace }}
+spec:
+  hard:
+    {{- toYaml .Values.quota | nindent 4 }}
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: fintech-defaults
+  namespace: {{ .Values.fintechNamespace }}
+spec:
+  limits:
+    - type: Container
+      {{- toYaml .Values.defaultContainerResources | nindent 6 }}

@@ -1,0 +1,105 @@
+# Defaults for every service. Per-service values live in gitops/services/<name>/.
+
+# Set by the root app from Terraform outputs (environment, cloud, domain, database CIDRs ...).
+global:
+  environment: local
+  cloud: local
+  domain: fintech.localtest.me
+  tlsEnabled: false
+  secretPrefix: fintech/local
+  database:
+    cidrs: []
+
+# podinfo stands in for the real service images so the platform runs anywhere.
+image:
+  repository: ghcr.io/stefanprodan/podinfo
+  tag: "6.7.1"
+  pullPolicy: IfNotPresent
+
+command: ["./podinfo"]
+args:
+  - --port=9898
+  - --level=info
+  - --data-path=/tmp/data
+
+# public | internal | confidential | restricted (enforced by Kyverno)
+dataClassification: internal
+
+replicaCount: 2
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+env: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+probes:
+  startup:
+    httpGet:
+      path: /healthz
+      port: http
+    periodSeconds: 2
+    failureThreshold: 30
+  readiness:
+    httpGet:
+      path: /readyz
+      port: http
+    periodSeconds: 5
+  liveness:
+    httpGet:
+      path: /healthz
+      port: http
+    periodSeconds: 10
+
+service:
+  port: 80
+  targetPort: 9898
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Gateway API route through the shared public Gateway.
+route:
+  enabled: false
+  gatewayName: public
+  gatewayNamespace: traefik
+  pathPrefix: ""
+
+# Runtime credentials synced from the secret store into <release>-runtime.
+externalSecret:
+  enabled: false
+  storeName: platform-secrets
+  refreshInterval: 1h
+
+networkPolicy:
+  enabled: true
+  # Services allowed to call this one (app.kubernetes.io/name).
+  allowFrom: []
+  # Services this one may call.
+  allowTo: []
+  # PostgreSQL egress to the database subnets (global.database.cidrs).
+  allowDatabase: false
+  # HTTPS egress to the internet (third-party APIs), private ranges excluded.
+  allowInternetHttps: false
+
+monitoring:
+  serviceMonitor: true
+  prometheusRule: true
+  # Alert when more than this share of requests return 5xx.
+  errorRateThreshold: 0.05
