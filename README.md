@@ -8,8 +8,9 @@ The platform runs a typical fintech microservice layout with four
 microservices — **Payments**, **Onboarding**, **Ledger** and **Search**. The real images are replaced here by
 [podinfo](https://github.com/stefanprodan/podinfo), so the repository is self-contained.
 
-> Status: reference / portfolio project. Code is statically checked in CI (terraform validate, tflint, checkov,
-> helm lint, kubeconform, Kyverno, Trivy). It is not a running production system.
+> Status: portfolio project. Runs end to end on a local kind cluster (13/13 Argo CD apps Synced / Healthy).
+> The AWS stack is checked in CI (validate, tflint, checkov, Trivy) but has not been applied to a live account.
+> Issues found and fixed along the way: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ---
 

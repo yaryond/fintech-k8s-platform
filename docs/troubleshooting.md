@@ -1,0 +1,23 @@
+# Troubleshooting log
+
+Issues found while bringing the platform up for the first time (December 2026), from CI logs and cluster state.
+Each one was fixed in Git; none needed a manual change in the cluster.
+
+| # | Symptom | Root cause | Fix |
+|---|---------|------------|-----|
+| 1 | CI: `Unable to resolve action trivy-action@0.33.1` | After a supply-chain incident, trivy-action re-published its tags with a `v` prefix | `aquasecurity/trivy-action@v0.36.0`; Renovate pins actions to digests |
+| 2 | CI: `cluster-config/Chart.yaml: no such file` | The `.gitignore` pattern `*-config` (meant for the kind kubeconfig) also ignored the `cluster-config` chart | Narrowed it to `terraform/environments/local/*-config` |
+| 3 | Trivy job always red, no findings in the log | With SARIF output the action ignores the severity filter, so LOW findings failed the job | Split into a HIGH/CRITICAL gate (table output) and a non-blocking SARIF report |
+| 4 | A push did not trigger CI | Push path filters did not include `.github/**` | Added it, plus `workflow_dispatch` for manual runs |
+| 5 | `etcdserver: request timed out` | First start on a laptop: image pulls pushed one kind node to 160% CPU | Transient; confirmed with `docker stats` that memory was sufficient |
+| 6 | Root app stopped before wave -2 | A wave was briefly Degraded while starting; the root app had no retry policy | Added `retry` with exponential backoff to the root Application |
+| 7 | Ledger rejected: `rollingUpdate: Forbidden ... Recreate` | Helm deep-merges values: overriding `strategy.type` kept the default `rollingUpdate` block | Chart renders `rollingUpdate` only for the `RollingUpdate` strategy |
+| 8 | `cannot reference a different revision of the same repository` | Multi-source Application: chart and `$values` resolved to different commits after a push mid-sync | Single source; value files referenced by relative path |
+| 9 | Apps Healthy but OutOfSync | Controllers and webhooks (External Secrets, Gateway API, Kyverno) add default fields | Argo CD server-side diff; Kyverno rule defaults declared explicitly in Git |
+| 10 | Trivy CRITICAL AWS-0040/0041: public EKS endpoint | The variable defaulted to a public endpoint | Private endpoint by default; dev opts in with a single allowed CIDR |
+
+## Verified behaviour
+
+- Kyverno rejects a non-compliant Deployment (`:latest`, no limits, no probes, default service account) at admission; Pod Security Admission `restricted` warns on the same object.
+- NetworkPolicies: `payments -> ledger` returns `{"status":"OK"}`; `onboarding -> ledger` times out (default deny, enforced on both sides).
+- External Secrets syncs all four service secrets; 13/13 Argo CD applications `Synced / Healthy` on kind.
