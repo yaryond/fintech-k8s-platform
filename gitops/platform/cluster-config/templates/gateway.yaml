@@ -1,0 +1,47 @@
+{{- $host := printf "api.%s" .Values.global.domain }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.gateway.name }}
+  namespace: {{ .Values.gateway.namespace }}
+  {{- if .Values.global.tlsEnabled }}
+  annotations:
+    # cert-manager issues the certificate for the https listener.
+    cert-manager.io/cluster-issuer: letsencrypt
+  {{- end }}
+spec:
+  gatewayClassName: traefik
+  listeners:
+    # Ports are Traefik's entrypoints (web=8000, websecure=8443).
+    - name: http
+      protocol: HTTP
+      port: 8000
+      hostname: {{ $host | quote }}
+      allowedRoutes:
+        namespaces:
+          {{- if .Values.global.tlsEnabled }}
+          # Only the ACME HTTP-01 challenge routes (created by cert-manager here).
+          from: Same
+          {{- else }}
+          from: Selector
+          selector:
+            matchLabels:
+              platform.fintech/gateway-access: "true"
+          {{- end }}
+    {{- if .Values.global.tlsEnabled }}
+    - name: https
+      protocol: HTTPS
+      port: 8443
+      hostname: {{ $host | quote }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: public-gateway-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              platform.fintech/gateway-access: "true"
+    {{- end }}

@@ -1,0 +1,19 @@
+global:
+  environment: local
+  cloud: local
+  region: ""
+  domain: fintech.localtest.me
+  acmeEmail: ""
+  tlsEnabled: false
+  secretPrefix: fintech/local
+
+fintechNamespace: fintech
+
+gateway:
+  name: public
+  namespace: traefik
+
+secretStore:
+  name: platform-secrets
+  # Local only: services that get a generated fake secret (no cloud secret store).
+  fakeServices: [payments, onboarding, ledger, search]

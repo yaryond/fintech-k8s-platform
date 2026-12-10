@@ -14,7 +14,7 @@ override.tf.json
 !.terraform.lock.hcl
 
 # Local kind kubeconfig
-*-config
+terraform/environments/local/*-config
 
 # Rendered manifests from CI / make
 rendered/

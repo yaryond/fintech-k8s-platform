@@ -23,7 +23,7 @@ jobs:
       G: .github/ci-values/global-${{ matrix.env }}.yaml
       ENV_VALUES: gitops/root/values-${{ matrix.env }}.yaml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: azure/setup-helm@v4
 
@@ -74,9 +74,9 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
