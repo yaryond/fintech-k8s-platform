@@ -1,11 +1,12 @@
 name: terraform
 
 on:
+  workflow_dispatch:
   pull_request:
     paths: ["terraform/**", ".github/workflows/terraform.yml", ".tflint.hcl", ".checkov.yaml"]
   push:
     branches: [main]
-    paths: ["terraform/**"]
+    paths: ["terraform/**", ".github/**", ".tflint.hcl", ".checkov.yaml"]
 
 permissions:
   contents: read

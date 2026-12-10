@@ -1,11 +1,12 @@
 name: kubernetes
 
 on:
+  workflow_dispatch:
   pull_request:
     paths: ["charts/**", "gitops/**", ".github/workflows/kubernetes.yml"]
   push:
     branches: [main]
-    paths: ["charts/**", "gitops/**"]
+    paths: ["charts/**", "gitops/**", ".github/**"]
 
 permissions:
   contents: read
