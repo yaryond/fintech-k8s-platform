@@ -57,7 +57,7 @@ variable "kubernetes_version" {
 variable "endpoint_public_access" {
   description = "Expose the API endpoint publicly (restricted to public_access_cidrs)."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "public_access_cidrs" {

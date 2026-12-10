@@ -18,7 +18,9 @@ node_min_size     = 2
 node_max_size     = 4
 node_desired_size = 2
 
-public_access_cidrs = ["203.0.113.10/32"] # replace with your VPN / office egress IP
+# Public API endpoint, restricted to one IP (replace with your VPN / office egress IP).
+endpoint_public_access = true
+public_access_cidrs    = ["203.0.113.10/32"]
 
 db_instance_class        = "db.t4g.medium"
 db_multi_az              = false

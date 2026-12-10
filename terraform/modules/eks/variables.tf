@@ -17,7 +17,7 @@ variable "subnet_ids" {
 variable "endpoint_public_access" {
   description = "Expose the API server endpoint publicly (restricted by public_access_cidrs)."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "public_access_cidrs" {
