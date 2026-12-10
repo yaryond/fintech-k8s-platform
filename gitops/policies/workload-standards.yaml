@@ -19,7 +19,9 @@ spec:
           - resources:
               kinds: [Pod]
               namespaces: [fintech]
+      skipBackgroundRequests: true
       validate:
+        allowExistingViolations: true
         failureAction: Enforce
         message: "Every container needs CPU and memory requests and a memory limit."
         pattern:
@@ -38,7 +40,9 @@ spec:
           - resources:
               kinds: [Pod]
               namespaces: [fintech]
+      skipBackgroundRequests: true
       validate:
+        allowExistingViolations: true
         failureAction: Enforce
         message: "Every container needs a readiness and a liveness probe."
         pattern:
@@ -53,7 +57,9 @@ spec:
           - resources:
               kinds: [Pod]
               namespaces: [fintech]
+      skipBackgroundRequests: true
       validate:
+        allowExistingViolations: true
         failureAction: Enforce
         message: "Label platform.fintech/data-classification must be public, internal, confidential or restricted."
         pattern:
@@ -67,7 +73,9 @@ spec:
           - resources:
               kinds: [Pod]
               namespaces: [fintech]
+      skipBackgroundRequests: true
       validate:
+        allowExistingViolations: true
         failureAction: Enforce
         message: "Use a dedicated ServiceAccount, not 'default'."
         pattern:
@@ -80,7 +88,9 @@ spec:
           - resources:
               kinds: [Pod]
               namespaces: [fintech]
+      skipBackgroundRequests: true
       validate:
+        allowExistingViolations: true
         failureAction: Enforce
         message: "Containers must run with a read-only root filesystem."
         pattern:

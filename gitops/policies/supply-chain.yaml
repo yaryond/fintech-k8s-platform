@@ -16,7 +16,9 @@ spec:
           - resources:
               kinds: [Pod]
               namespaces: [fintech]
+      skipBackgroundRequests: true
       validate:
+        allowExistingViolations: true
         failureAction: Enforce
         message: "Images must come from the approved registries (ghcr.io/yaryond, ghcr.io/stefanprodan)."
         pattern:
@@ -32,7 +34,9 @@ spec:
           - resources:
               kinds: [Pod]
               namespaces: [fintech]
+      skipBackgroundRequests: true
       validate:
+        allowExistingViolations: true
         failureAction: Enforce
         message: "Pin images to a version tag or digest; ':latest' and untagged images are not allowed."
         pattern:
