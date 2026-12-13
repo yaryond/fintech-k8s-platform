@@ -69,6 +69,12 @@ jobs:
           output_format: cli,sarif
           output_file_path: console,checkov.sarif
 
+      # Checks skipped inline (#checkov:skip with a reason) are accepted risks;
+      # keep them out of code scanning.
+      - name: Drop inline-accepted findings
+        if: always()
+        run: jq '.runs[].results |= map(select(.suppressions == null))' checkov.sarif > checkov.tmp && mv checkov.tmp checkov.sarif
+
       - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
