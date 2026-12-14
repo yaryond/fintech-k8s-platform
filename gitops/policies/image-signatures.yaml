@@ -1,0 +1,37 @@
+# Our own images must be signed by this repository's image workflow (cosign
+# keyless, GitHub OIDC). Anything else under ghcr.io/yaryond is rejected,
+# even if it was pushed with valid registry credentials.
+# Third-party images (podinfo) are not matched here; supply-chain.yaml limits
+# them to approved registries and pinned tags.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: fintech-image-signatures
+  annotations:
+    policies.kyverno.io/title: Signed images only
+    policies.kyverno.io/category: Supply Chain Security
+    policies.kyverno.io/severity: high
+spec:
+  background: false
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: verify-own-images
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [fintech]
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/yaryond/*"
+          failureAction: Enforce
+          required: true
+          verifyDigest: true
+          mutateDigest: true
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: https://token.actions.githubusercontent.com
+                    subject: https://github.com/yaryond/fintech-k8s-platform/.github/workflows/image.yml@refs/heads/main
+                    rekor:
+                      url: https://rekor.sigstore.dev

@@ -114,7 +114,8 @@ prefix) are passed to the charts as `global` values of the root app, so there is
 **Defense in depth for workloads.**
 1. Pod Security Admission `restricted` on the namespace (no root, no privilege escalation, seccomp).
 2. Kyverno: resources + probes required, data-classification label, no `default` service account, read-only root
-   filesystem, approved registries only, no `:latest`.
+   filesystem, approved registries only, no `:latest`. Own images (`ghcr.io/yaryond/*`) must carry a keyless cosign
+   signature from this repository's image workflow, verified at admission and pinned to the signed digest.
 3. Default-deny NetworkPolicy; each service opens exactly its own paths (enforced by the VPC CNI policy agent on EKS,
    by kindnet locally).
 4. Argo CD `AppProject` for service teams: only the `fintech` namespace, no cluster-scoped resources, no quota changes.
@@ -209,7 +210,6 @@ Actions up to date.
 
 - Database roles per service (Atlas / Flyway job) and IAM database authentication instead of passwords
 - Karpenter instead of a fixed managed node group
-- Image signing with cosign + Kyverno `verifyImages`
 - Argo CD SSO (OIDC) and RBAC per team; Argo CD Image Updater
 - Velero backups and a restore drill; Grafana dashboards + SLO alerts per service
 
