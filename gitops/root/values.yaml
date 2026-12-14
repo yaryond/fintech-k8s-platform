@@ -46,9 +46,10 @@ platform:
     enabled: true
     syncWave: -3
     namespace: kyverno
+    # Keep in sync with the Kyverno CLI release in .github/workflows/kubernetes.yml.
     repoURL: https://kyverno.github.io/kyverno/
     chart: kyverno
-    version: 3.3.7
+    version: 3.9.2
     values:
       admissionController:
         serviceMonitor:
