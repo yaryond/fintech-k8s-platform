@@ -40,7 +40,7 @@ platform:
           ruleSelectorNilUsesHelmValues: false
           retention: 7d
       grafana:
-        defaultDashboardsTimezone: Europe/Berlin
+        defaultDashboardsTimezone: utc
 
   kyverno:
     enabled: true
