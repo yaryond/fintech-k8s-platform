@@ -3,6 +3,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: {{ include "svc.name" . }}
+  namespace: {{ .Release.Namespace }}
   labels:
     {{- include "svc.labels" . | nindent 4 }}
 spec:
@@ -26,6 +27,7 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: {{ include "svc.name" . }}
+  namespace: {{ .Release.Namespace }}
   labels:
     {{- include "svc.labels" . | nindent 4 }}
 spec:
