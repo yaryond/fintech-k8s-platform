@@ -10,5 +10,3 @@ externalSecret:
 networkPolicy:
   allowTo: [ledger]
   allowDatabase: true
-  # External data provider over HTTPS.
-  allowInternetHttps: true

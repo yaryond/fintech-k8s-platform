@@ -57,12 +57,12 @@ flowchart TB
 **Request path:** client → NLB → Traefik (Gateway API, TLS by cert-manager) → `HTTPRoute` → payments / onboarding.
 Ledger and search are internal only.
 
-| Service  | Exposed            | May call         | Egress                    | Data class   |
-|----------|--------------------|------------------|---------------------------|--------------|
-| payments  | `/payments`         | ledger           | PostgreSQL                | confidential |
-| onboarding      | `/onboarding`             | –                | PostgreSQL, HTTPS (IDV)   | restricted   |
-| ledger   | no (payments, search only) | –        | PostgreSQL                | confidential |
-| search  | no                 | ledger           | PostgreSQL, HTTPS (API)   | internal     |
+| Service    | Exposed                    | May call | Egress                  | Data class   |
+|------------|----------------------------|----------|-------------------------|--------------|
+| payments   | `/payments`                | ledger   | PostgreSQL              | confidential |
+| onboarding | `/onboarding`              | –        | PostgreSQL, HTTPS (IDV) | restricted   |
+| ledger     | no (payments, search only) | –        | PostgreSQL              | confidential |
+| search     | no                         | ledger   | PostgreSQL              | internal     |
 
 Every arrow in this table is a NetworkPolicy; everything else is denied.
 

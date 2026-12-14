@@ -20,4 +20,5 @@ Each one was fixed in Git; none needed a manual change in the cluster.
 
 - Kyverno rejects a non-compliant Deployment (`:latest`, no limits, no probes, default service account) at admission; Pod Security Admission `restricted` warns on the same object.
 - NetworkPolicies: `payments -> ledger` returns `{"status":"OK"}`; `onboarding -> ledger` times out (default deny, enforced on both sides).
+  The services were renamed after this run; the policies themselves are unchanged and the test is repeated after each deploy.
 - External Secrets syncs all four service secrets; 13/13 Argo CD applications `Synced / Healthy` on kind.
