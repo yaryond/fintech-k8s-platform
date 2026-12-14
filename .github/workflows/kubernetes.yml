@@ -66,7 +66,17 @@ jobs:
       - name: Kyverno policies against rendered services
         run: |
           cat rendered/svc-*.yaml > rendered/services.yaml
-          kyverno apply gitops/policies/ --resource rendered/services.yaml --audit-warn=false --registry
+          set +e
+          out=$(kyverno apply gitops/policies/ --resource rendered/services.yaml --audit-warn=false --registry 2>&1)
+          rc=$?
+          set -e
+          echo "$out"
+          [ "$rc" -eq 0 ] || exit "$rc"
+          # A run in which no rule applied checked nothing: treat it as a failure, not a pass.
+          if echo "$out" | grep -q "pass: 0,"; then
+            echo "::error::No Kyverno rule was applied to the rendered services"
+            exit 1
+          fi
 
   trivy-config:
     name: trivy (misconfiguration scan)
