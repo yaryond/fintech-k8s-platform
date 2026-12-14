@@ -16,6 +16,12 @@ override.tf.json
 # Local kind kubeconfig
 terraform/environments/local/*-config
 
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
 # Rendered manifests from CI / make
 rendered/
 
