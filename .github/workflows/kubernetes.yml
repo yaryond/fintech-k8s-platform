@@ -34,6 +34,10 @@ jobs:
           curl -sSL "$url" | sudo tar xz -C /usr/local/bin kubeconform
 
       - uses: kyverno/action-install-cli@v0.2.0
+        with:
+          # Same Kyverno version as the cluster (chart 3.9.2). The action's default (v1.10)
+          # ships an outdated Sigstore TUF root and cannot verify keyless signatures.
+          release: v1.19.2
 
       - name: helm lint
         run: |
