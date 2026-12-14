@@ -1,8 +1,19 @@
 # Payments API: transfers and balances. Public through the gateway, writes to the ledger.
 dataClassification: confidential
 
-env:
-  PODINFO_UI_MESSAGE: "payments service"
+# Built, scanned, signed and pushed by .github/workflows/image.yml.
+# That workflow bumps tag and digest here after every build on main.
+image:
+  repository: ghcr.io/yaryond/payments-api
+  tag: sha-eb1b330
+  digest: sha256:9ef7e7f1c9723875773b6f5b51b80f25ff642632436458ff4b044099faa6dbf0
+
+# The chart defaults start podinfo; this image has its own entrypoint.
+command: null
+args: null
+
+service:
+  targetPort: 8080
 
 route:
   enabled: true
