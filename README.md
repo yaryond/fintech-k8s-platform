@@ -254,6 +254,7 @@ Actions up to date.
 - Karpenter instead of a fixed managed node group
 - Argo CD SSO (OIDC) and RBAC per team; Argo CD Image Updater
 - Velero backups and a restore drill; Grafana dashboards + SLO alerts per service
+- Move the Kyverno policies to the CEL-based `ValidatingPolicy` / `ImageValidatingPolicy` (the `kyverno.io/v1` ClusterPolicy kind is deprecated)
 
 ## License
 
