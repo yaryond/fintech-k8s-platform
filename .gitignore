@@ -13,6 +13,9 @@ override.tf.json
 # Lock files are committed for reproducible provider versions
 !.terraform.lock.hcl
 
+# `terraform test` inits each module locally; only the environments pin providers
+terraform/modules/*/.terraform.lock.hcl
+
 # Local kind kubeconfig
 terraform/environments/local/*-config
 
