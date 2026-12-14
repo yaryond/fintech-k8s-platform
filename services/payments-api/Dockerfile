@@ -14,8 +14,12 @@ RUN python -m venv /opt/venv \
 # ---- runtime: no build tools, no pip, non-root, read-only friendly ----
 FROM python:3.13-slim
 
-# Remove pip from the base image as well: nothing installs packages at runtime.
-RUN python -m pip uninstall -y pip
+# Base images lag behind Debian security fixes: apply them at build time.
+# Then remove pip as well: nothing installs packages at runtime.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && python -m pip uninstall -y pip
 
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
