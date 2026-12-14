@@ -113,3 +113,27 @@ jobs:
 
       - name: Plan summary
         run: terraform show -no-color tfplan | tail -n 60 >> "$GITHUB_STEP_SUMMARY"
+
+  test:
+    name: terraform test (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [kms, vpc]
+    defaults:
+      run:
+        working-directory: terraform/modules/${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.13"
+
+      - name: terraform init
+        run: terraform init -input=false
+
+      # Mocked AWS provider: no account or credentials needed.
+      - name: terraform test
+        run: terraform test
