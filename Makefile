@@ -30,8 +30,10 @@ local-up: ## Create the kind cluster and bootstrap Argo CD
 	terraform -chdir=$(LOCAL_DIR) init -input=false
 	terraform -chdir=$(LOCAL_DIR) apply -auto-approve
 
-local-down: ## Delete the kind cluster
-	terraform -chdir=$(LOCAL_DIR) destroy -auto-approve
+# Uninstalling the Helm releases one by one can hang; deleting the cluster removes them anyway.
+local-down: ## Delete the kind cluster (the Helm releases go with it)
+	-terraform -chdir=$(LOCAL_DIR) state rm module.gitops
+	terraform -chdir=$(LOCAL_DIR) destroy -auto-approve -target=kind_cluster.this
 
 local-ui: ## Port-forward Argo CD (8080), the gateway (8000) and Grafana (3000)
 	@echo "Argo CD admin password: $$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)"

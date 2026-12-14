@@ -18,6 +18,7 @@ Each one was fixed in Git; none needed a manual change in the cluster.
 | 11 | Image workflow: Trivy found 9 HIGH CVEs (glibc, OpenSSL, zstd) | `python:3.13-slim` had not yet been rebuilt with the latest Debian security fixes | `apt-get upgrade` in the runtime stage; the image was published only after the scan passed |
 | 12 | CI Kyverno step green, but `pass: 0, fail: 0, skip: 816` | `helm template` output had no `metadata.namespace`, and every policy matches only the `fintech` namespace, so all rules were skipped since the first run | Chart sets `namespace: {{ .Release.Namespace }}` on every resource; CI now fails when no rule applied |
 | 13 | CI signature check failed: `error updating to TUF remote mirror: invalid key` | The Kyverno CLI action installs v1.10 by default, which ships an outdated Sigstore TUF root, so it cannot verify any keyless signature | Pinned the CLI to v1.19.2 and the in-cluster Kyverno chart to 3.9.2 (same version) |
+| 14 | `make local-down` stuck at `Unable to uninstall Helm release argocd`; the next `make local-up` failed with `argocd has no deployed releases` | `terraform destroy` uninstalled every Helm release before deleting the cluster; one uninstall hung and left the release half-removed in the state | `local-down` drops the GitOps module from the state and destroys only the kind cluster, which removes the releases with it |
 
 ## Verified behaviour
 
