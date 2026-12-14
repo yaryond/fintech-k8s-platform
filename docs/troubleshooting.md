@@ -16,6 +16,7 @@ Each one was fixed in Git; none needed a manual change in the cluster.
 | 9 | Apps Healthy but OutOfSync | Controllers and webhooks (External Secrets, Gateway API, Kyverno) add default fields | Argo CD server-side diff; Kyverno rule defaults declared explicitly in Git |
 | 10 | Trivy CRITICAL AWS-0040/0041: public EKS endpoint | The variable defaulted to a public endpoint | Private endpoint by default; dev opts in with a single allowed CIDR |
 | 11 | Image workflow: Trivy found 9 HIGH CVEs (glibc, OpenSSL, zstd) | `python:3.13-slim` had not yet been rebuilt with the latest Debian security fixes | `apt-get upgrade` in the runtime stage; the image was published only after the scan passed |
+| 12 | CI Kyverno step green, but `pass: 0, fail: 0, skip: 816` | `helm template` output had no `metadata.namespace`, and every policy matches only the `fintech` namespace, so all rules were skipped since the first run | Chart sets `namespace: {{ .Release.Namespace }}` on every resource; CI now fails when no rule applied |
 
 ## Verified behaviour
 
