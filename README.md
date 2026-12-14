@@ -1,15 +1,21 @@
 # fintech-k8s-platform
 
+[![terraform](https://github.com/yaryond/fintech-k8s-platform/actions/workflows/terraform.yml/badge.svg)](https://github.com/yaryond/fintech-k8s-platform/actions/workflows/terraform.yml)
+[![kubernetes](https://github.com/yaryond/fintech-k8s-platform/actions/workflows/kubernetes.yml/badge.svg)](https://github.com/yaryond/fintech-k8s-platform/actions/workflows/kubernetes.yml)
+[![image](https://github.com/yaryond/fintech-k8s-platform/actions/workflows/image.yml/badge.svg)](https://github.com/yaryond/fintech-k8s-platform/actions/workflows/image.yml)
+[![License: MIT](https://img.shields.io/github/license/yaryond/fintech-k8s-platform)](LICENSE)
+
 A security-first Kubernetes platform for a fintech microservice system, built with **Terraform** and **GitOps (Argo CD)**.
 The same GitOps layer runs on **AWS EKS** (dev / prod) and on a **local kind cluster**, so everything except the AWS
 infrastructure can be tried on a laptop without a cloud account.
 
 The platform runs a typical fintech microservice layout with four
-microservices — **Payments**, **Onboarding**, **Ledger** and **Search**. The real images are replaced here by
-[podinfo](https://github.com/stefanprodan/podinfo), so the repository is self-contained.
+microservices — **Payments**, **Onboarding**, **Ledger** and **Search**. Payments runs its own demo service
+([`services/payments-api`](services/payments-api)), built, scanned and signed in CI; the other three use
+[podinfo](https://github.com/stefanprodan/podinfo) as a stand-in, so the repository stays self-contained.
 
 > Status: portfolio project. Runs end to end on a local kind cluster (13/13 Argo CD apps Synced / Healthy).
-> The AWS stack is checked in CI (validate, tflint, checkov, Trivy) but has not been applied to a live account.
+> The AWS stack is checked in CI (validate, tflint, checkov, Trivy, `terraform test`) but has not been applied to a live account.
 > Issues found and fixed along the way: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ---
@@ -74,8 +80,8 @@ Every arrow in this table is a NetworkPolicy; everything else is denied.
 terraform/
   bootstrap/                 S3 state bucket (KMS, versioning, TLS-only), one-time
   modules/
-    kms/                     key per purpose, rotation on
-    vpc/                     3-AZ VPC, NAT per AZ or shared, S3 endpoint, flow logs
+    kms/                     key per purpose, rotation on (+ tests/, mocked provider)
+    vpc/                     3-AZ VPC, NAT per AZ or shared, S3 endpoint, flow logs (+ tests/)
     eks/                     cluster, access entries, managed add-ons, node group
     rds/                     PostgreSQL, hardened parameter group, enhanced monitoring
     pod-identity/            IAM role ↔ Kubernetes service account
@@ -90,7 +96,8 @@ gitops/
   policies/                  Kyverno ClusterPolicies
   services/<name>/           per-service values (+ values-prod.yaml)
 charts/fintech-service/      one hardened chart for all services
-.github/workflows/           terraform.yml, kubernetes.yml
+services/payments-api/       demo payments service (FastAPI): probes, metrics, tests, Dockerfile
+.github/workflows/           terraform.yml, kubernetes.yml, image.yml
 ```
 
 ---
@@ -119,6 +126,12 @@ prefix) are passed to the charts as `global` values of the root app, so there is
 3. Default-deny NetworkPolicy; each service opens exactly its own paths (enforced by the VPC CNI policy agent on EKS,
    by kindnet locally).
 4. Argo CD `AppProject` for service teams: only the `fintech` namespace, no cluster-scoped resources, no quota changes.
+
+**Signed images, deployed by digest.** The image workflow runs unit tests, builds the image, and stops if Trivy finds a
+fixable HIGH or CRITICAL vulnerability. Only then is the image pushed to GHCR by digest, described by an SPDX SBOM
+(syft), and signed keyless with cosign through GitHub OIDC (the SBOM is attached as a signed attestation). The
+workflow then writes the new tag and digest into `gitops/services/payments/values.yaml`; Argo CD deploys it, and
+Kyverno admits the pod only if the signature was made by this repository's workflow on `main`.
 
 **Cluster access.** EKS access entries with `authentication_mode = API`; the cluster creator gets no implicit admin.
 IMDSv2 with hop limit 1 keeps pods away from node credentials. Nodes are reached through SSM, not SSH.
@@ -155,7 +168,9 @@ Requirements: Docker, Terraform ≥ 1.11, kubectl. Argo CD pulls from GitHub, so
 make local-up          # kind cluster + Argo CD + root app (~5 min until all apps are green)
 make local-ui          # Argo CD https://localhost:8080, Grafana http://localhost:3000, gateway :8000
 
-curl -H "Host: api.fintech.localtest.me" http://localhost:8000/payments/
+curl -H "Host: api.fintech.localtest.me" http://localhost:8000/payments/healthz
+curl -H "Host: api.fintech.localtest.me" -H "Content-Type: application/json" \
+     -d '{"amount":"25.00","currency":"EUR","reference":"INV-1"}' http://localhost:8000/payments/payments
 curl -H "Host: api.fintech.localtest.me" http://localhost:8000/onboarding/
 
 make local-down
@@ -193,12 +208,30 @@ VPC cannot be deleted.
 
 ---
 
+## Screenshots
+
+<!--
+Captured from a local end-to-end run; files live in docs/images/ (see docs/images/README.md).
+Uncomment each line once its file is committed.
+
+![Argo CD: all applications Synced / Healthy](docs/images/argocd-applications.png)
+![Argo CD: payments resource tree](docs/images/argocd-payments-tree.png)
+![Grafana: payments request rate and latency](docs/images/grafana-payments.png)
+![Kyverno rejecting a non-compliant Deployment](docs/images/kyverno-denied.png)
+![GitHub Actions: image pipeline](docs/images/ci-image-pipeline.png)
+-->
+
+Screenshots of Argo CD, Grafana and the admission checks are added after the next end-to-end run.
+
+---
+
 ## CI
 
 | Workflow          | Checks                                                                                  |
 |-------------------|-----------------------------------------------------------------------------------------|
-| `terraform.yml`   | `fmt`, `validate`, tflint (AWS ruleset), checkov → code scanning, `plan` on PRs via GitHub OIDC (no AWS keys in GitHub) |
-| `kubernetes.yml`  | `helm lint` and render for local/dev/prod, kubeconform with CRD schemas, Kyverno policies against the rendered services, Trivy config scan |
+| `terraform.yml`   | `fmt`, `validate`, tflint (AWS ruleset), checkov → code scanning, `terraform test` for modules (mocked AWS provider), `plan` on PRs via GitHub OIDC (no AWS keys in GitHub) |
+| `kubernetes.yml`  | `helm lint` and render for local/dev/prod, kubeconform with CRD schemas, Kyverno policies against the rendered services (including signature verification), Trivy config scan |
+| `image.yml`       | unit tests, build, Trivy image gate, push by digest, SBOM (syft), cosign keyless signature + SBOM attestation, GitOps bump of the deployed digest |
 
 Accepted checkov findings are skipped inline with a reason next to the resource (`#checkov:skip=...`), so every
 exception is reviewable in the code. Renovate keeps Terraform providers, Helm charts and (digest-pinned) GitHub
