@@ -23,5 +23,7 @@ Each one was fixed in Git; none needed a manual change in the cluster.
 
 - Kyverno rejects a non-compliant Deployment (`:latest`, no limits, no probes, default service account) at admission; Pod Security Admission `restricted` warns on the same object.
 - NetworkPolicies: `payments -> ledger` returns `{"status":"OK"}`; `onboarding -> ledger` times out (default deny, enforced on both sides).
-  The services were renamed after this run; the policies themselves are unchanged and the test is repeated after each deploy.
+- payments runs its own image, pinned by digest (`ghcr.io/yaryond/payments-api:sha-eb1b330@sha256:9ef7e7f1…`); the other services run podinfo, which the signature policy does not cover.
+- An image under `ghcr.io/yaryond` that Kyverno cannot verify is denied by `fintech-image-signatures` (tested with a tag that does not exist).
+- `POST /payments/payments` through the Traefik gateway returns `201` with `"status":"accepted"`; Prometheus scrapes all seven `fintech` pods and shows the request rate.
 - External Secrets syncs all four service secrets; 13/13 Argo CD applications `Synced / Healthy` on kind.

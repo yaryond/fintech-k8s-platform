@@ -210,18 +210,27 @@ VPC cannot be deleted.
 
 ## Screenshots
 
-<!--
-Captured from a local end-to-end run; files live in docs/images/ (see docs/images/README.md).
-Uncomment each line once its file is committed.
+Captured from a local end-to-end run on kind (see [docs/images/](docs/images/README.md)).
+
+**Argo CD: all 13 applications `Synced` / `Healthy`**
 
 ![Argo CD: all applications Synced / Healthy](docs/images/argocd-applications.png)
-![Argo CD: payments resource tree](docs/images/argocd-payments-tree.png)
-![Grafana: payments request rate and latency](docs/images/grafana-payments.png)
-![Kyverno rejecting a non-compliant Deployment](docs/images/kyverno-denied.png)
-![GitHub Actions: image pipeline](docs/images/ci-image-pipeline.png)
--->
 
-Screenshots of Argo CD, Grafana and the admission checks are added after the next end-to-end run.
+**Argo CD: payments resource tree**
+
+![Argo CD: payments resource tree](docs/images/argocd-payments-tree.png)
+
+**Grafana: payments request rate by path and status, while sending test payments through the gateway**
+
+![Grafana: payments request rate](docs/images/grafana-payments.png)
+
+**Kyverno: an image under `ghcr.io/yaryond` that cannot be verified is rejected at admission**
+
+![Kyverno rejecting an unverifiable image](docs/images/kyverno-denied.png)
+
+**GitHub Actions: image pipeline with tag and digest**
+
+![GitHub Actions: image pipeline](docs/images/ci-image-pipeline.png)
 
 ---
 
